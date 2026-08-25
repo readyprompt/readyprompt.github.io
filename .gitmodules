@@ -1,0 +1,3 @@
+[submodule "anticforth"]
+	path = anticforth
+	url = https://github.com/readyprompt/anticforth.git

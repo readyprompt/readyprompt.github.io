@@ -1,0 +1,33 @@
+baseURL = "https://pokepeek.com/"
+languageCode = "en-us"
+title = "pokepeek"
+enableGitInfo = true
+
+# Posts are numbered; keep URLs stable and human-readable.
+[permalinks]
+  posts = "/:slug/"
+
+[params]
+  tagline = "38911 BASIC BYTES FREE"
+  description = "Building a Forth from nothing, on bare metal."
+  # Repo the code shortcode reads from (submodule path, and the URL for source links)
+  codeSubmodule = "anticforth"
+  codeRepoURL = "https://github.com/readyprompt/anticforth"
+  codeRepoBranch = "main"
+
+[markup]
+  [markup.highlight]
+    style = "github"          # overridden by CSS vars below; see main.css
+    noClasses = false         # emit classes so light/dark can both work
+    lineNos = false
+    tabWidth = 4
+    guessSyntax = false
+  [markup.goldmark.renderer]
+    unsafe = true             # allow inline HTML in posts
+  [markup.tableOfContents]
+    startLevel = 2
+    endLevel = 3
+
+[taxonomies]
+  part = "parts"
+  tag  = "tags"

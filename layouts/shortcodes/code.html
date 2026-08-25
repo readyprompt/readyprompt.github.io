@@ -1,0 +1,52 @@
+{{/*
+  Pull a code listing out of the anticforth submodule by line range, so the
+  blog can never drift from the repo.
+
+    {{< code file="src/f411/kernel.S" lines="120-148" lang="armasm" title="NEXT" >}}
+    {{< code file="src/f411/kernel.S" lang="armasm" >}}          (whole file)
+
+  Params:
+    file   required  path inside the anticforth repo
+    lines  optional  "120-148" or "120"
+    lang   optional  Chroma lexer (armasm, gas, forth, c, ...) default: text
+    title  optional  caption shown above the block
+*/}}
+
+{{- $sub    := site.Params.codeSubmodule | default "anticforth" -}}
+{{- $file   := .Get "file" -}}
+{{- if not $file -}}{{- errorf "code shortcode in %q: missing 'file'" .Page.File.Path -}}{{- end -}}
+{{- $lang   := .Get "lang"  | default "text" -}}
+{{- $title  := .Get "title" -}}
+{{- $range  := .Get "lines" -}}
+{{- $path   := path.Join $sub $file -}}
+
+{{- if not (fileExists $path) -}}
+  {{- errorf "code shortcode in %q: %q not found. Is the submodule checked out? (git submodule update --init --recursive)" .Page.File.Path $path -}}
+{{- end -}}
+
+{{- $body  := readFile $path -}}
+{{- $start := 1 -}}
+{{- $end   := 0 -}}
+
+{{- if $range -}}
+  {{- $parts := split $range "-" -}}
+  {{- $start = int (index $parts 0) -}}
+  {{- $end   = cond (gt (len $parts) 1) (int (index $parts 1)) $start -}}
+  {{- $all   := split (strings.TrimSuffix "\n" $body) "\n" -}}
+  {{- if gt $start (len $all) -}}
+    {{- errorf "code shortcode in %q: %s has only %d lines, asked for %s" .Page.File.Path $path (len $all) $range -}}
+  {{- end -}}
+  {{- $end = cond (gt $end (len $all)) (len $all) $end -}}
+  {{- $body = delimit (first (add (sub $end $start) 1) (after (sub $start 1) $all)) "\n" -}}
+{{- end -}}
+
+{{- $url := printf "%s/blob/%s/%s" site.Params.codeRepoURL site.Params.codeRepoBranch $file -}}
+{{- if $range -}}{{- $url = printf "%s#L%d-L%d" $url $start (cond (gt $end 0) $end $start) -}}{{- end -}}
+
+<figure class="listing">
+  <figcaption>
+    {{ with $title }}<span class="listing-title">{{ . }}</span>{{ end }}
+    <a class="listing-src" href="{{ $url }}" rel="noopener">{{ $file }}{{ with $range }}:{{ . }}{{ end }}</a>
+  </figcaption>
+  {{ highlight (strings.TrimSuffix "\n" $body) $lang (dict "lineNos" (cond (ne $start 1) true false) "lineNoStart" $start) }}
+</figure>

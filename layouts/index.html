@@ -1,0 +1,26 @@
+{{ define "main" }}
+<section class="intro">
+  <h1>{{ site.Params.description }}</h1>
+  {{ with .Content }}{{ . }}{{ end }}
+</section>
+
+{{ $posts := (where site.RegularPages "Section" "posts").ByParam "num" }}
+{{ $lastPart := "" }}
+<ol class="index">
+  {{ range $posts }}
+    {{ with .Params.part }}
+      {{ if ne . $lastPart }}
+        {{ $lastPart = . }}
+        </ol><div class="part-label">{{ . }}</div><ol class="index">
+      {{ end }}
+    {{ end }}
+    <li>
+      <span class="index-num">{{ printf "%02d" (.Params.num | default 0) }}</span>
+      <span class="index-body">
+        <a href="{{ .Permalink }}">{{ .Title }}</a>
+        {{ with .Params.summary }}<span class="index-desc">{{ . }}</span>{{ end }}
+      </span>
+    </li>
+  {{ end }}
+</ol>
+{{ end }}

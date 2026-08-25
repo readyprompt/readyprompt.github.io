@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="{{ site.LanguageCode | default "en" }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ if .IsHome }}{{ site.Title }} — {{ site.Params.description }}{{ else }}{{ .Title }} · {{ site.Title }}{{ end }}</title>
+  <meta name="description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+  {{ with resources.Get "css/main.css" | minify | fingerprint }}
+    <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{ end }}
+
+  {{ with .OutputFormats.Get "rss" }}
+    <link rel="alternate" type="application/rss+xml" href="{{ .Permalink }}" title="{{ site.Title }}">
+  {{ end }}
+
+  <meta property="og:title" content="{{ if .IsHome }}{{ site.Title }}{{ else }}{{ .Title }}{{ end }}">
+  <meta property="og:description" content="{{ with .Description }}{{ . }}{{ else }}{{ site.Params.description }}{{ end }}">
+  <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+  <meta property="og:url" content="{{ .Permalink }}">
+</head>
+<body>
+
+<header class="masthead">
+  <div class="masthead-inner">
+    <a class="brand" href="{{ "/" | relURL }}">
+      pokepeek
+      <span class="ready">READY.<span class="cursor"></span></span>
+    </a>
+    <nav class="top">
+      <a href="{{ "/" | relURL }}">posts</a>
+      <a href="{{ "/about/" | relURL }}">about</a>
+      <a href="{{ site.Params.codeRepoURL }}" rel="noopener">anticforth</a>
+      {{ with .OutputFormats.Get "rss" }}<a href="{{ .Permalink }}">rss</a>{{ end }}
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  {{ block "main" . }}{{ end }}
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <span>{{ site.Params.tagline }}</span>
+    <span><a href="{{ site.Params.codeRepoURL }}" rel="noopener">github.com/readyprompt/anticforth</a></span>
+  </div>
+</footer>
+
+</body>
+</html>

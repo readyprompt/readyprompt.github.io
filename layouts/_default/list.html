@@ -1,0 +1,18 @@
+{{ define "main" }}
+<section class="intro">
+  <h1>{{ .Title }}</h1>
+  {{ with .Content }}{{ . }}{{ end }}
+</section>
+
+<ol class="index">
+  {{ range .Pages.ByParam "num" }}
+    <li>
+      <span class="index-num">{{ printf "%02d" (.Params.num | default 0) }}</span>
+      <span class="index-body">
+        <a href="{{ .Permalink }}">{{ .Title }}</a>
+        {{ with .Params.summary }}<span class="index-desc">{{ . }}</span>{{ end }}
+      </span>
+    </li>
+  {{ end }}
+</ol>
+{{ end }}

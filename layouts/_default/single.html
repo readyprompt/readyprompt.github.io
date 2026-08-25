@@ -1,0 +1,35 @@
+{{ define "main" }}
+<article>
+  <header class="post-head">
+    <div class="post-meta">
+      {{ with .Params.num }}<span class="num">{{ printf "%02d" . }}</span>{{ end }}
+      {{ with .Params.part }}<span>{{ . }}</span>{{ end }}
+      {{ with .Date }}<time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2 Jan 2006" }}</time>{{ end }}
+      {{ if and .Lastmod .Date }}{{ if gt (.Lastmod.Sub .Date).Hours 48.0 }}
+        <span>updated {{ .Lastmod.Format "2 Jan 2006" }}</span>
+      {{ end }}{{ end }}
+    </div>
+    <h1>{{ .Title }}</h1>
+    {{ with .Params.summary }}<p class="post-summary">{{ . }}</p>{{ end }}
+  </header>
+
+  <div class="prose">
+    {{ .Content }}
+  </div>
+</article>
+
+{{ $posts := where site.RegularPages "Section" "posts" }}
+{{ $prev := "" }}{{ $next := "" }}
+{{ range $i, $p := $posts.ByParam "num" }}
+  {{ if eq $p.Permalink $.Permalink }}
+    {{ if gt $i 0 }}{{ $prev = index ($posts.ByParam "num") (sub $i 1) }}{{ end }}
+    {{ if lt (add $i 1) (len $posts) }}{{ $next = index ($posts.ByParam "num") (add $i 1) }}{{ end }}
+  {{ end }}
+{{ end }}
+
+<hr>
+<nav class="post-meta" style="max-width:var(--measure)">
+  {{ with $prev }}<a href="{{ .Permalink }}">← {{ printf "%02d" .Params.num }}</a>{{ end }}
+  {{ with $next }}<a href="{{ .Permalink }}">{{ printf "%02d" .Params.num }} →</a>{{ end }}
+</nav>
+{{ end }}

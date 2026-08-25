@@ -1,0 +1,65 @@
+name: Deploy pokepeek
+
+on:
+  push:
+    branches: [main]
+  # Fired by the anticforth repo when code changes, so listings never go stale.
+  repository_dispatch:
+    types: [code-updated]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Pin deliberately. Bump when you mean to.
+      HUGO_VERSION: "0.140.2"
+    steps:
+      - name: Checkout (with anticforth submodule)
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          fetch-depth: 0          # needed for .Lastmod from git history
+
+      - name: Pull latest anticforth
+        # repository_dispatch fires before the submodule pointer is bumped,
+        # so track the branch tip rather than the recorded commit.
+        run: git submodule update --remote --merge
+
+      - name: Install Hugo
+        run: |
+          curl -sSL "https://github.com/gohugoio/hugo/releases/download/v${HUGO_VERSION}/hugo_extended_${HUGO_VERSION}_linux-amd64.tar.gz" \
+            | tar -xz hugo
+          sudo mv hugo /usr/local/bin/
+          hugo version
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Build
+        run: hugo --minify --gc --printPathWarnings
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: ./public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
